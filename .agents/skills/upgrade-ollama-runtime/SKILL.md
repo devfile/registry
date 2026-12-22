@@ -54,24 +54,24 @@ Before editing files, verify each layer:
 Run both runtime checks and project-specific checks:
 
 1. **Server startup**:
-   - Start the updated Ollama container or service (`ollama serve`).
-   - Verify the server responds and reports the expected version:
+   - Start the project's updated deployment or runtime environment (for example, devfile workspace/container, Compose service, or Kubernetes pod) and derive the validation endpoint (`$OLLAMA_URL`, defaulting to `http://127.0.0.1:11434` for local deployments) from that deployment. Use a standalone `ollama serve` only when the project runs Ollama directly on the host or as a supplementary check.
+   - Verify the target server responds and reports the expected version:
      ```sh
      ollama --version
-     curl -fsS http://127.0.0.1:11434/api/version
-     curl -fsS http://127.0.0.1:11434/api/tags
+     curl -fsS "${OLLAMA_URL:-http://127.0.0.1:11434}/api/version"
+     curl -fsS "${OLLAMA_URL:-http://127.0.0.1:11434}/api/tags"
      ```
 2. **Model loading**:
-   - Pull and inspect at least one representative model configured by the project:
+   - Pull and inspect at least one representative model configured by the project inside the updated deployment:
      ```sh
      ollama pull <model-tag>
      ollama list
      ollama show <model-tag>
      ```
 3. **Representative inference request**:
-   - Verify non-empty, valid output from the server API (using `/api/generate` or `/api/chat`, matching the project's usage):
+   - Verify non-empty, valid output from the updated deployment's API (using `/api/generate` or `/api/chat`, matching the project's usage):
      ```sh
-     curl -fsS http://127.0.0.1:11434/api/generate \
+     curl -fsS "${OLLAMA_URL:-http://127.0.0.1:11434}/api/generate" \
        -H "Content-Type: application/json" \
        -d '{"model":"<model-tag>","prompt":"Reply with OK.","stream":false}'
      ```
