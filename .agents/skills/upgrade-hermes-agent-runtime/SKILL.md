@@ -44,7 +44,7 @@ Before editing files, verify each area:
 ## 4. Apply Minimal, Consistent Updates
 
 1. Update all Hermes Agent image or package version declarations consistently across the discovered files.
-2. Update related configuration, dashboard commands, ports, or deployment manifests **only when required** by the runtime change.
+2. Update related configuration, dashboard commands, ports, deployment manifests, or project-mandated version metadata (for example, semantic stack versions required by the target repository's contributing guide) **only when required** by the runtime change.
 3. Avoid unrelated edits to dependencies, formatting, or comments.
 4. Review `git diff` to verify all target version references are consistent and no stale pinned versions remain.
 
