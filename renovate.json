@@ -1,18 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests",
-    ":gitSignOff"
-  ],
-  "timezone": "America/Toronto",
-  "schedule": [
-    "* 19-23,0-2 */2,4 * 4"
-  ],
+  "extends": ["local>devfile/.github:renovate-config"],
   "enabledManagers": [
     "custom.regex",
-    "github-actions",
-    "tekton"
+    "tekton",
+    "dockerfile",
+    "github-actions"
   ],
   "customManagers": [
     {
@@ -29,21 +22,52 @@
   ],
   "packageRules": [
     {
-      "matchManagers": [
-        "github-actions"
-      ],
-      "groupName": "github actions",
-      "groupSlug": "github-actions",
-      "commitMessageTopic": "{{depName}}"
+      "description": "Schedule Konflux tekton task updates Saturdays after 5 AM",
+      "matchManagers": ["tekton"],
+      "schedule": ["* 5-23 * * 6"]
     },
     {
-      "description": "Schedule Konflux tekton task updates Saturdays after 5 AM",
-      "matchManagers": [
-        "tekton"
+      "description": "Enable automerge Konflux tekton task updates",
+      "matchManagers": ["tekton"],
+      "automerge": true
+    },
+    {
+      "description": "Tekton (Konflux) dependencies group",
+      "matchManagers": ["tekton"],
+      "groupName": "tekton (konflux) dependencies",
+      "groupSlug": "tekton-deps",
+      "commitMessageTopic": "Konflux Task {{depName}}"
+    },
+    {
+      "description": "Dockerfile dependencies group",
+      "matchManagers": ["dockerfile"],
+      "groupName": "dockerfile dependencies",
+      "groupSlug": "dockerfile-deps",
+      "commitMessageTopic": "Dockerfile {{depName}}"
+    },
+    {
+      "description": "GitHub Actions dependencies group",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions dependencies",
+      "groupSlug": "github-actions-deps",
+      "commitMessageTopic": "GitHub Action {{depName}}"
+    },
+    {
+      "description": "Disable major version updates for Dockerfiles",
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Disable minor version updates for Go version specific images",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": [
+        "registry.access.redhat.com/*/go-toolset",
+        "docker.io/library/golang",
+        "golang"
       ],
-      "schedule": [
-        "* 5-23 * * 6"
-      ]
+      "matchUpdateTypes": ["minor"],
+      "enabled": false
     }
   ],
   "ignorePaths": [
@@ -52,8 +76,10 @@
     "./.devfile.yml",
     "./devfile.yaml",
     "./devfile.yml",
-    ".ci/**",
+    ".ci/acceptance-tests/**",
+    ".ci/deploy/**",
     "tests/**",
+    "stacks/**/Containerfile",
     "stacks/java-openliberty/**",
     "stacks/java-openliberty-gradle/**",
     "stacks/java-websphereliberty/**",
@@ -78,6 +104,5 @@
     "stacks/nodejs-svelte/1.0.3/**",
     "stacks/nodejs-vue/1.0.2/**"
   ],
-  "prHourlyLimit": 20,
   "prConcurrentLimit": 10
 }
